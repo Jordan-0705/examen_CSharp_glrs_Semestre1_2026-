@@ -1,0 +1,70 @@
+@using Models
+@model List<Inscription>
+@{
+    ViewData["Title"] = "Liste des Inscriptions";
+}
+
+<h2>Liste des Inscriptions</h2>
+
+<!-- Filtre par classe -->
+<form method="get" asp-action="Index" class="mb-3">
+    <div class="row">
+        <div class="col-md-6">
+            <label>Filtrer par classe:</label>
+            <select name="classeId" class="form-control" onchange="this.form.submit()">
+                <option value="">Toutes les classes</option>
+                @if (ViewBag.Classes != null)
+                {
+                    foreach (var classe in ViewBag.Classes)
+                    {
+                        var selected = ViewBag.SelectedClasseId != null && ViewBag.SelectedClasseId == classe.Id;
+                        <option value="@classe.Id" selected="@selected">@classe.Libelle</option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+</form>
+
+<a asp-action="Create" class="btn btn-primary mb-3">Nouvelle Inscription</a>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Étudiant</th>
+                <th>Classe</th>
+                <th>Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Date.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (item.Etudiant != null)
+                        {
+                            @item.Etudiant.Nom @item.Etudiant.Prenom
+                            <br />
+                            <small class="text-muted">@item.Etudiant.Matricule</small>
+                        }
+                    </td>
+                    <td>
+                        @if (item.Classe != null)
+                        {
+                            @item.Classe.Libelle
+                        }
+                    </td>
+                    <td>@item.Montant.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Aucune inscription trouvée.</p>
+}
